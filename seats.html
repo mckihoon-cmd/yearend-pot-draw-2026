@@ -12,26 +12,22 @@ const KEY='yearend-seat-draw-v1',$=id=>document.getElementById(id);let state={ro
 $('names').innerHTML=PEOPLE.map(n=>'<span class="chip">'+n+'</span>').join('');
 function seat(n,index){const fixed=index===1;return '<div class="seat '+(fixed?'fixed':'')+'"><div class="person" aria-hidden="true"></div><span class="name">'+(n||'대기')+'</span>'+(fixed?'<small>고정석</small>':'')+'</div>'}
 
-const POINTS=[[[530,475],[642,490],[747,510],[346,560],[468,705],[605,733]],[[1034,574],[1212,608],[1385,641],[908,770],[1095,813],[1325,822]]];
+
+const POINTS=[[[490,294],[647,305],[789,318],[238,487],[393,638],[706,631]],[[1033,358],[1237,379],[1434,391],[802,748],[1058,810],[1483,760]]];
 const FEMALE=new Set(['황윤희','양지수','이한빈','김지영','권수현','이정윤']);
+const FIGURES=[[[475,350,123,190],[580,365,135,190],[690,380,130,190],[285,405,150,200],[385,465,165,235],[530,495,170,240]],[[953,411,165,240],[1133,437,175,245],[1310,460,180,250],[805,540,215,245],[1002,580,220,250],[1205,590,230,265]]];
 function order(t,i){return t===0&&i===0||t===1&&i===2}
 function avatar(n,t,i){
- const [x,y]=POINTS[t][i],female=FEMALE.has(n),fixed=i===1,waiting=!n;
- const shirt=fixed?'#d9ad4a':t===0?'#648ed0':'#76a465',hair='#353035';
- return '<g class="avatar" data-name="'+n+'" data-gender="'+(waiting?'waiting':female?'F':'M')+'" transform="translate('+x+' '+y+')" aria-label="'+(n||'대기')+'">'
- +'<ellipse cx="0" cy="8" rx="57" ry="12" fill="#000" opacity=".13"/>'
- +'<path d="M-52 0 L-46-58 Q-40-81-15-84 L15-84 Q40-81 46-58 L52 0Z" fill="'+(waiting?'#b8b3bd':shirt)+'" stroke="white" stroke-width="3"/>'
- +(female?'<path d="M-33-94 Q-43-151 0-154 Q43-151 33-94 L39-65 Q0-46-39-65Z" fill="'+hair+'"/>':'')
- +'<rect x="-9" y="-91" width="18" height="20" rx="6" fill="#f1c8a6"/>'
- +'<ellipse cx="0" cy="-116" rx="28" ry="34" fill="'+(waiting?'#d8d3da':'#f6d0af')+'"/>'
- +'<path d="'+(female?'M-28-117 Q-36-155 0-153 Q39-153 28-112 Q9-121-4-139 Q-12-121-28-117Z':'M-28-115 Q-37-153 0-151 Q37-150 28-112 L20-130 Q1-124-13-135Z')+'" fill="'+(waiting?'#a59dac':hair)+'"/>'
- +(waiting?'':'<circle cx="-9" cy="-113" r="2" fill="#3d3030"/><circle cx="9" cy="-113" r="2" fill="#3d3030"/><path d="M-6-101 Q0-96 6-101" fill="none" stroke="#a76b59" stroke-width="2"/>')
- +'<rect x="-65" y="-8" width="130" height="42" rx="12" fill="'+(fixed||order(t,i)?'#fff0ba':'white')+'" stroke="'+(fixed||order(t,i)?'#bc8f2e':t===0?'#375e9b':'#487447')+'" stroke-width="3"/>'
- +'<text text-anchor="middle" dominant-baseline="central" style="font-size:27px;fill:'+(fixed||order(t,i)?'#815714':'#263751')+'" y="13">'+(n||'대기')+'</text>'
- +(order(t,i)?'<g aria-label="주문 담당"><rect x="-65" y="38" width="130" height="30" rx="10" fill="#ffe8a6" stroke="#b88624" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" style="font-size:21px;fill:#805313" y="53">주문 담당</text></g>':'')+'</g>'
+ const female=FEMALE.has(n),back=i>=3,box=back?(female?[780,670,370,570]:[130,650,440,590]):(female?[740,25,380,590]:[100,10,470,610]);
+ const [x,y,w,h]=FIGURES[t][i];
+ return '<g class="avatar" data-name="'+n+'" data-gender="'+(n?female?'F':'M':'waiting')+'"><svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+box.join(' ')+'" overflow="hidden"'+'><image href="./seated-people.png" width="1280" height="1280"'+(!n?' opacity=".42"':'')+'/></svg></g>'
+}
+function label(n,t,i){
+ const [x,y]=POINTS[t][i],gold=i===1||order(t,i),stroke=gold?'#b88729':t===0?'#315583':'#45623c';
+ return '<g><path d="M'+x+','+(y+22)+' L'+(FIGURES[t][i][0]+FIGURES[t][i][2]/2)+','+(FIGURES[t][i][1]+45)+'" stroke="white" stroke-width="7"/><path d="M'+x+','+(y+22)+' L'+(FIGURES[t][i][0]+FIGURES[t][i][2]/2)+','+(FIGURES[t][i][1]+45)+'" stroke="'+stroke+'" stroke-width="3"/><rect x="'+(x-65)+'" y="'+(y-23)+'" width="130" height="46" rx="14" fill="'+(gold?'#fff0ba':'white')+'" stroke="'+stroke+'" stroke-width="3"/><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" style="font-size:29px;fill:'+(gold?'#815714':'#263751')+'">'+(n||'대기')+'</text>'+(order(t,i)?'<g aria-label="주문 담당"><rect x="'+(x-65)+'" y="'+(y+28)+'" width="130" height="30" rx="10" fill="#ffe8a6" stroke="#b88624" stroke-width="2"/><text x="'+x+'" y="'+(y+43)+'" text-anchor="middle" dominant-baseline="central" style="font-size:21px;fill:#805313">주문 담당</text></g>':'')+'</g>'
 }
 function paint(tables){
- $('tables').innerHTML='<svg class="photo-svg" viewBox="0 0 1734 907" role="img" aria-label="식당 사진 위 좌석 배치">'+tables.map((table,t)=>table.map((n,i)=>avatar(n,t,i)).join('')).join('')+'</svg>';
+ $('tables').innerHTML='<svg class="photo-svg" viewBox="0 0 1734 907" role="img" aria-label="식당 사진 위 좌석 배치">'+tables.map((table,t)=>table.slice(0,3).map((n,i)=>avatar(n,t,i)).join('')).join('')+'<defs><clipPath id="tabletops"><polygon points="333,505 508,470 763,519 610,598"/><polygon points="724,635 950,539 1575,665 1408,790"/></clipPath></defs><image href="./seat-empty.png" width="1734" height="907" clip-path="url(#tabletops)"/>'+tables.map((table,t)=>table.slice(3).map((n,i)=>avatar(n,t,i+3)).join('')).join('')+tables.map((table,t)=>table.map((n,i)=>label(n,t,i)).join('')).join('')+'</svg>';
  $('summary').innerHTML=tables.map((table,t)=>'<div class="summary-card"><strong>'+(t===0?'창가 쪽 · 사장님 테이블':'앞쪽 · 본부장님 테이블')+'</strong><p>안쪽: '+table.slice(0,3).map((n,i)=>(n||'대기')+(order(t,i)?' (주문 담당)':'')).join(' · ')+'</p><p>맞은편: '+table.slice(3).map(n=>n||'대기').join(' · ')+'</p></div>').join('')
 }
 
@@ -41,4 +37,3 @@ $('reset').onclick=()=>{if(busy||!confirm('좌석 추첨 결과를 지우고 1�
 $('copy').onclick=async()=>{const result='송년회 식당 좌석 배치 · '+state.round+'회차'+(state.round===3?' 확정':'')+'\n\n'+state.tables.map((t,i)=>(i?'사진 앞쪽 테이블':'창가 쪽 테이블')+'\n벽면: '+t.slice(0,3).join(' · ')+'\n통로: '+t.slice(3).join(' · ')).join('\n\n');try{await navigator.clipboard.writeText(result);$('saved').textContent='좌석 배치 결과를 복사했습니다.'}catch{$('saved').textContent=result;$('saved').style.whiteSpace='pre-line'}};render();
 $('zoom').onclick=()=>{const expanded=$('photoScroll').classList.toggle('large');$('zoom').textContent=expanded?'사진 원래 크기로':'사진 크게 보기'};
 </script></body></html>
-
