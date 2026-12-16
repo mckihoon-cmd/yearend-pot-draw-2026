@@ -5,14 +5,35 @@
 </style></head><body><main><header><div><div class="eyebrow">YEAR-END SEAT DRAW</div><h1>오늘, 어디 앉을까요?</h1><p>세 번 섞고, 세 번째 자리로 확정합니다.</p></div><a class="back" href="./">조 추첨</a></header>
 <section class="panel"><div class="heading"><h2>오늘 함께할 10명</h2><span class="muted">사장님·본부장님 고정석</span></div><div id="names" class="names"></div></section>
 <section class="panel"><div class="controls"><div class="steps" aria-label="추첨 진행"><div class="step" id="step1">1회</div><div class="step" id="step2">2회</div><div class="step" id="step3">3회</div></div><button class="primary" id="draw">1회차 자리 섞기</button></div><div class="status" id="status" role="status" aria-live="polite">아직 정해진 자리가 없어요.</div><p class="hint" id="hint">1·2회차를 거쳐 3회차 배치로 최종 확정합니다.</p></section>
-<section class="photo-panel"><div class="photo-scroll" id="photoScroll"><div class="photo-canvas"><img class="seat-background" src="./seat-scene.png?v=20261216" alt="식당 좌석 사진" loading="eager" decoding="sync"><div class="tables" id="tables"></div></div></div><button class="secondary" id="zoom" style="margin-top:10px">사진 크게 보기</button></section><div class="seat-summary" id="summary"></div><p class="note">사진 속 이름표가 실제 좌석입니다. 각 테이블 안쪽 왼쪽 자리 한 분씩, 총 두 분이 주문 담당입니다. 크게 보기로 확대할 수 있습니다.</p><div class="footer"><span class="muted" id="saved">결과는 이 브라우저에 저장됩니다.</span><div><button class="secondary" id="copy" disabled>좌석 결과 복사</button> <button class="secondary" id="reset">처음부터 다시</button></div></div></main>
+<section class="photo-panel"><div class="photo-scroll" id="photoScroll"><div class="photo-canvas"><img class="seat-background" src="./seat-empty.png" alt="식당 좌석 사진" loading="eager" decoding="sync"><div class="tables" id="tables"></div></div></div><button class="secondary" id="zoom" style="margin-top:10px">사진 크게 보기</button></section><div class="seat-summary" id="summary"></div><p class="note">사진 속 이름표가 실제 좌석입니다. 창가 쪽은 안쪽 왼쪽, 본부장님 테이블은 모니터에 가까운 안쪽 오른쪽 자리 한 분씩이 주문 담당입니다. 크게 보기로 확대할 수 있습니다.</p><div class="footer"><span class="muted" id="saved">결과는 이 브라우저에 저장됩니다.</span><div><button class="secondary" id="copy" disabled>좌석 결과 복사</button> <button class="secondary" id="reset">처음부터 다시</button></div></div></main>
 <script type="module">
 import {PEOPLE,arrange,validState} from './seats-engine.mjs?v=1';
 const KEY='yearend-seat-draw-v1',$=id=>document.getElementById(id);let state={round:0,tables:[['','사장님','','','',''],['','본부장님','','','','']]},busy=false;try{const s=JSON.parse(localStorage.getItem(KEY));if(validState(s))state=s}catch{}
 $('names').innerHTML=PEOPLE.map(n=>'<span class="chip">'+n+'</span>').join('');
 function seat(n,index){const fixed=index===1;return '<div class="seat '+(fixed?'fixed':'')+'"><div class="person" aria-hidden="true"></div><span class="name">'+(n||'대기')+'</span>'+(fixed?'<small>고정석</small>':'')+'</div>'}
-const POINTS=[[[490,294],[647,305],[789,318],[238,487],[393,638],[706,631]],[[1033,358],[1237,379],[1434,391],[802,748],[1058,810],[1483,760]]];
-function paint(tables){$('tables').innerHTML='<svg class="photo-svg" viewBox="0 0 1734 907" role="img" aria-label="식당 사진 위 좌석 배치">'+tables.map((table,t)=>table.map((n,i)=>'<text text-anchor="middle" dominant-baseline="central" class="'+(i===1?'gold':'')+'" x="'+POINTS[t][i][0]+'" y="'+POINTS[t][i][1]+'">'+(n||'대기')+'</text>'+(i===0?'<g aria-label="주문 담당"><rect x="'+(POINTS[t][i][0]-68)+'" y="'+(POINTS[t][i][1]+27)+'" width="136" height="34" rx="12" fill="#e6f18a" stroke="#5e7721" stroke-width="2"/><text style="font-size:24px;fill:#385114" text-anchor="middle" dominant-baseline="central" x="'+POINTS[t][i][0]+'" y="'+(POINTS[t][i][1]+44)+'">주문 담당</text></g>':'')).join('')).join('')+'</svg>';$('summary').innerHTML=tables.map((table,t)=>'<div class="summary-card"><strong>'+(t===0?'창가 쪽 · 사장님 테이블':'앞쪽 · 본부장님 테이블')+'</strong><p>안쪽: '+table.slice(0,3).map((n,i)=>(n||'대기')+(i===0?' (주문 담당)':'')).join(' · ')+'</p><p>맞은편: '+table.slice(3).map(n=>n||'대기').join(' · ')+'</p></div>').join('')}
+
+const POINTS=[[[530,475],[642,490],[747,510],[346,560],[468,705],[605,733]],[[1034,574],[1212,608],[1385,641],[908,770],[1095,813],[1325,822]]];
+const FEMALE=new Set(['황윤희','양지수','이한빈','김지영','권수현','이정윤']);
+function order(t,i){return t===0&&i===0||t===1&&i===2}
+function avatar(n,t,i){
+ const [x,y]=POINTS[t][i],female=FEMALE.has(n),fixed=i===1,waiting=!n;
+ const shirt=fixed?'#d9ad4a':t===0?'#648ed0':'#76a465',hair='#353035';
+ return '<g class="avatar" data-name="'+n+'" data-gender="'+(waiting?'waiting':female?'F':'M')+'" transform="translate('+x+' '+y+')" aria-label="'+(n||'대기')+'">'
+ +'<ellipse cx="0" cy="8" rx="57" ry="12" fill="#000" opacity=".13"/>'
+ +'<path d="M-52 0 L-46-58 Q-40-81-15-84 L15-84 Q40-81 46-58 L52 0Z" fill="'+(waiting?'#b8b3bd':shirt)+'" stroke="white" stroke-width="3"/>'
+ +(female?'<path d="M-33-94 Q-43-151 0-154 Q43-151 33-94 L39-65 Q0-46-39-65Z" fill="'+hair+'"/>':'')
+ +'<rect x="-9" y="-91" width="18" height="20" rx="6" fill="#f1c8a6"/>'
+ +'<ellipse cx="0" cy="-116" rx="28" ry="34" fill="'+(waiting?'#d8d3da':'#f6d0af')+'"/>'
+ +'<path d="'+(female?'M-28-117 Q-36-155 0-153 Q39-153 28-112 Q9-121-4-139 Q-12-121-28-117Z':'M-28-115 Q-37-153 0-151 Q37-150 28-112 L20-130 Q1-124-13-135Z')+'" fill="'+(waiting?'#a59dac':hair)+'"/>'
+ +(waiting?'':'<circle cx="-9" cy="-113" r="2" fill="#3d3030"/><circle cx="9" cy="-113" r="2" fill="#3d3030"/><path d="M-6-101 Q0-96 6-101" fill="none" stroke="#a76b59" stroke-width="2"/>')
+ +'<rect x="-65" y="-8" width="130" height="42" rx="12" fill="'+(fixed||order(t,i)?'#fff0ba':'white')+'" stroke="'+(fixed||order(t,i)?'#bc8f2e':t===0?'#375e9b':'#487447')+'" stroke-width="3"/>'
+ +'<text text-anchor="middle" dominant-baseline="central" style="font-size:27px;fill:'+(fixed||order(t,i)?'#815714':'#263751')+'" y="13">'+(n||'대기')+'</text>'
+ +(order(t,i)?'<g aria-label="주문 담당"><rect x="-65" y="38" width="130" height="30" rx="10" fill="#ffe8a6" stroke="#b88624" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" style="font-size:21px;fill:#805313" y="53">주문 담당</text></g>':'')+'</g>'
+}
+function paint(tables){
+ $('tables').innerHTML='<svg class="photo-svg" viewBox="0 0 1734 907" role="img" aria-label="식당 사진 위 좌석 배치">'+tables.map((table,t)=>table.map((n,i)=>avatar(n,t,i)).join('')).join('')+'</svg>';
+ $('summary').innerHTML=tables.map((table,t)=>'<div class="summary-card"><strong>'+(t===0?'창가 쪽 · 사장님 테이블':'앞쪽 · 본부장님 테이블')+'</strong><p>안쪽: '+table.slice(0,3).map((n,i)=>(n||'대기')+(order(t,i)?' (주문 담당)':'')).join(' · ')+'</p><p>맞은편: '+table.slice(3).map(n=>n||'대기').join(' · ')+'</p></div>').join('')
+}
 
 function render(){paint(state.tables);for(let i=1;i<=3;i++)$('step'+i).className='step '+(state.round>=i?'done ':'')+(state.round===3&&i===3?'final':'');$('draw').disabled=busy||state.round===3;$('reset').disabled=busy;$('copy').disabled=busy||state.round===0;$('draw').textContent=state.round===3?'최종 자리 확정':(state.round+1)+'회차 자리 섞기';$('status').textContent=state.round===3?'이 자리로 확정합니다!':state.round?state.round+'회차 배치입니다. 한 번 더 섞어볼까요?':'아직 정해진 자리가 없어요.';$('hint').textContent=state.round===3?'오늘의 좌석 배치가 완성되었습니다.':state.round===2?'다음 3회차 배치로 최종 확정합니다.':'1·2회차를 거쳐 3회차 배치로 최종 확정합니다.';}
 $('draw').onclick=async()=>{if(busy||state.round===3)return;busy=true;render();const next=state.round+1;$('status').textContent=next+'회차, 자리를 섞고 있어요…';$('tables').className='tables shuffling';const timer=setInterval(()=>paint(arrange(1)),90);await new Promise(r=>setTimeout(r,1500));clearInterval(timer);state={round:next,tables:arrange(next)};try{localStorage.setItem(KEY,JSON.stringify(state))}catch{$('saved').textContent='자동 저장이 제한됩니다. 결과를 복사해 주세요.'}busy=false;$('tables').className='tables settled';render()};
